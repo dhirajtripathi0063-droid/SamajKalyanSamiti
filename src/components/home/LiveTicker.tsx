@@ -11,7 +11,7 @@ const TICKER_ITEMS = [
   '🍲 Annapurna Langar: 450,000+ Wholesome Warm Meals Served to Hospital Attendants & Needy',
   '🛡️ 50% Tax Exemption on All Contributions under Section 80G of Income Tax Act',
   '✨ NITI Aayog Darpan Registered NGO: UP/2021/0284918 • Reg. No: SKS/REG/1998/UP-4821',
-  '🐮 Official Paytm UPI: samaajkalyaansamiti@ptaxis • Instant Digital 80G Receipts',
+  '💳 Instant Online Seva via Razorpay: UPI, Cards & NetBanking • Auto-Verified 80G Receipts',
 ];
 
 export default function LiveTicker() {

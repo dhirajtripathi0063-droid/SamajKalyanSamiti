@@ -192,7 +192,7 @@ export default function AdminDonationsPage() {
             Donation Management & Financial Ledgers
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Manage online Paytm UPI submissions, verify UTR numbers, generate 80G tax receipts, and record offline contributions.
+            Manage Razorpay verified donations, verify bank transfers, generate 80G tax receipts, and record offline contributions.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -429,7 +429,7 @@ export default function AdminDonationsPage() {
               </label>
               <input
                 type="text"
-                placeholder="e.g. Matched with Paytm Merchant settlement on Nov 24"
+                placeholder="e.g. Matched with Razorpay / Bank settlement"
                 value={verificationNote}
                 onChange={(e) => setVerificationNote(e.target.value)}
                 className="w-full border border-slate-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none"

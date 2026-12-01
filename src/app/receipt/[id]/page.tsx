@@ -265,10 +265,10 @@ export default function ReceiptPage() {
         {/* Signature & Seal Footer */}
         <div className="pt-4 border-t border-slate-200 flex items-end justify-between">
           <div className="space-y-1 text-center">
-            <div className="w-16 h-16 border border-slate-200 rounded-lg p-1 bg-white mx-auto shadow-sm">
-              <Image src="/images/paytm-qr.jpg" alt="QR" width={60} height={60} className="object-contain" />
+            <div className="w-16 h-16 border border-amber-200 rounded-full p-1 bg-white mx-auto shadow-sm overflow-hidden relative">
+              <Image src="/images/logo.jpg" alt="Samaj Kalyan Samiti Seal" fill className="object-cover" />
             </div>
-            <span className="text-[9px] text-slate-400 block font-mono">Scan to Verify</span>
+            <span className="text-[9px] text-slate-400 block font-mono">Official NGO Seal</span>
           </div>
 
           <div className="text-center space-y-1">

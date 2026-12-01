@@ -3,6 +3,8 @@ import { connectToDatabase } from '@/lib/mongodb';
 import { Donation } from '@/models/Donation';
 import { Cause } from '@/models/Cause';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   try {
     await connectToDatabase();

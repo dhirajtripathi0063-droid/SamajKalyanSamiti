@@ -193,11 +193,11 @@ export default function HeroSlider({ onOpenDonateModal }: HeroSliderProps) {
             </button>
 
             <a
-              href="#direct-qr"
+              href="#razorpay-donate"
               className="w-full sm:w-auto px-6 py-3.5 rounded-full font-bold text-xs sm:text-sm text-white bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 transition-all flex items-center justify-center gap-2 text-center"
             >
               <QrCode className="w-4 h-4 text-amber-400" />
-              <span>Scan Paytm QR Directly</span>
+              <span>Instant Pay via Razorpay</span>
             </a>
           </motion.div>
 

@@ -105,7 +105,7 @@ export default function AdminOverviewPage() {
             className="inline-flex items-center gap-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition-all"
           >
             <QrCode className="w-4 h-4 text-orange-600" />
-            <span>Paytm QR Settings</span>
+            <span>Gateway & Bank Settings</span>
           </Link>
         </div>
       </div>
@@ -196,7 +196,7 @@ export default function AdminOverviewPage() {
                 Recent Donations & UTR Submissions
               </h2>
               <p className="text-xs text-slate-500">
-                Verify incoming UPI references against Paytm merchant settlements.
+                Monitor Razorpay auto-verified transactions and bank transfer references.
               </p>
             </div>
             <Link
@@ -303,26 +303,26 @@ export default function AdminOverviewPage() {
           </div>
         </div>
 
-        {/* Right Column: Cause Funding Progress & Paytm QR Quick Card */}
+        {/* Right Column: Cause Funding Progress & Razorpay Gateway Quick Card */}
         <div className="lg:col-span-4 space-y-6">
-          {/* Active QR Card */}
+          {/* Active Gateway Card */}
           <div className="bg-slate-900 text-white p-5 rounded-2xl shadow-md space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
-                Active Paytm QR
+                Razorpay Payment Gateway
               </span>
               <span className="text-[10px] text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">
-                Live
+                Active
               </span>
             </div>
             <div className="flex items-center gap-3">
-              <div className="relative w-16 h-16 bg-white rounded-lg p-1 shrink-0">
-                <Image src="/images/paytm-qr.jpg" alt="QR" fill className="object-contain" />
+              <div className="relative w-14 h-14 bg-white rounded-xl p-1 shrink-0 overflow-hidden">
+                <Image src="/images/logo.jpg" alt="Samaj Kalyan Samiti" fill className="object-cover" />
               </div>
               <div className="text-xs space-y-0.5">
                 <p className="font-bold text-white">Samaaj Kalyaan Samiti</p>
-                <p className="font-mono text-[11px] text-slate-300">samaajkalyaansamiti@ptaxis</p>
-                <p className="text-[10px] text-slate-400">Axis Bank • 92102004819284</p>
+                <p className="text-[11px] text-emerald-400 font-semibold">UPI • Cards • NetBanking</p>
+                <p className="text-[10px] text-slate-400">Settlement: Axis Bank • 92102004819284</p>
               </div>
             </div>
           </div>

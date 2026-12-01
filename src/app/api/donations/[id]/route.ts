@@ -35,6 +35,8 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
       frequency: donationDoc.frequency,
       paymentMethod: donationDoc.paymentMethod,
       transactionId: donationDoc.transactionId,
+      razorpayOrderId: donationDoc.razorpayOrderId,
+      razorpayPaymentId: donationDoc.razorpayPaymentId,
       screenshotUrl: donationDoc.screenshotUrl,
       status: donationDoc.status,
       notes: donationDoc.notes,
@@ -88,8 +90,11 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
       // Increment cause raised amount if previously not verified
       if (current.status !== 'VERIFIED') {
+        const causeQuery = mongoose.Types.ObjectId.isValid(current.causeId)
+          ? { _id: current.causeId }
+          : { $or: [{ slug: current.causeId }, { title: current.causeTitle }] };
         await Cause.findOneAndUpdate(
-          { $or: [{ _id: current.causeId }, { slug: current.causeId }] },
+          causeQuery,
           { $inc: { raisedAmount: current.amount, donorsCount: 1 } }
         ).catch(() => {});
       }

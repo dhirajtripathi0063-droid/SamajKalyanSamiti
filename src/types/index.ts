@@ -10,7 +10,7 @@ export interface IUser {
 }
 
 export type DonationStatus = 'VERIFIED' | 'PENDING' | 'REJECTED';
-export type PaymentMethod = 'UPI_QR' | 'UPI_INTENT' | 'BANK_TRANSFER' | 'CASH' | 'CHEQUE';
+export type PaymentMethod = 'RAZORPAY' | 'UPI_QR' | 'UPI_INTENT' | 'BANK_TRANSFER' | 'CASH' | 'CHEQUE';
 export type DonationFrequency = 'one-time' | 'monthly';
 
 export interface IDonation {
@@ -26,7 +26,10 @@ export interface IDonation {
   causeTitle: string;
   frequency: DonationFrequency;
   paymentMethod: PaymentMethod;
-  transactionId?: string; // UTR or Ref ID
+  transactionId?: string; // UTR, Razorpay Payment ID, or Ref ID
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
+  razorpaySignature?: string;
   screenshotUrl?: string;
   status: DonationStatus;
   notes?: string;

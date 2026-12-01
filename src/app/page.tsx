@@ -6,7 +6,7 @@ import Footer from '@/components/layout/Footer';
 import HeroSlider from '@/components/home/HeroSlider';
 import LiveTicker from '@/components/home/LiveTicker';
 import ImpactStats from '@/components/home/ImpactStats';
-import DirectQrSection from '@/components/home/DirectQrSection';
+import RazorpaySection from '@/components/home/RazorpaySection';
 import CausesCarousel from '@/components/home/CausesCarousel';
 import ImpactCalculator from '@/components/home/ImpactCalculator';
 import StoryCarousel from '@/components/home/StoryCarousel';
@@ -44,8 +44,8 @@ export default function HomePage() {
         {/* Live Ground Impact Ticker */}
         <ImpactStats />
 
-        {/* Prominent Direct Paytm UPI QR Code Section */}
-        <DirectQrSection onOpenDonateModal={handleOpenDonateModal} />
+        {/* Prominent Razorpay Secured Payment Gateway Section */}
+        <RazorpaySection onOpenDonateModal={handleOpenDonateModal} />
 
         {/* Interactive Causes Carousel with category filters & quick amounts */}
         <CausesCarousel onOpenDonateModal={handleOpenDonateModal} />

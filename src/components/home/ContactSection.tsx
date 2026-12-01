@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { Mail, Phone, MapPin, Send, CheckCircle, ShieldCheck, Heart, UserPlus, MessageSquare } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, CheckCircle, ShieldCheck, Heart, UserPlus, MessageSquare, CreditCard, Lock, ArrowRight } from 'lucide-react';
 
 export default function ContactSection() {
   const [formType, setFormType] = useState<'contact' | 'volunteer'>('contact');
@@ -116,32 +116,38 @@ export default function ContactSection() {
               </div>
             </div>
 
-            {/* Official Paytm UPI Badge Card */}
-            <div className="bg-gradient-to-br from-blue-900 via-blue-950 to-slate-900 text-white p-6 rounded-3xl shadow-xl flex flex-col sm:flex-row items-center gap-5 border border-blue-800">
-              <div className="relative w-36 h-48 bg-white p-2 rounded-2xl shrink-0 shadow-md">
-                <Image
-                  src="/images/paytm-qr.jpg"
-                  alt="Paytm QR"
-                  fill
-                  className="object-contain"
-                />
-              </div>
-              <div className="space-y-1.5 text-center sm:text-left">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 block">
-                  Official Merchant QR Code
+            {/* Official Razorpay Online Seva Card */}
+            <div className="bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white p-6 rounded-3xl shadow-xl border border-blue-800/80 space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                  <Lock className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Razorpay Secured Gateway</span>
                 </span>
-                <h4 className="font-bold text-lg text-white">Samaaj Kalyaan Samiti</h4>
-                <p className="text-xs font-mono text-emerald-400 break-all font-semibold">
-                  samaajkalyaansamiti@ptaxis
-                </p>
-                <div className="text-[11px] text-slate-300 pt-1 flex items-center justify-center sm:justify-start gap-1">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>Verified Paytm UPI Merchant</span>
-                </div>
-                <p className="text-[11px] text-slate-400 pt-1">
-                  Scan with Paytm, GPay, PhonePe, or BHIM. Instant 80G tax benefit applicable.
-                </p>
+                <span className="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full font-semibold">
+                  80G Auto-Verified
+                </span>
               </div>
+
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center shrink-0 shadow-lg">
+                  <CreditCard className="w-7 h-7 text-white" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-lg text-white leading-tight">Samaaj Kalyaan Samiti</h4>
+                  <p className="text-xs text-slate-300 mt-0.5">
+                    Pay instantly via Razorpay using UPI QR, Google Pay, PhonePe, Paytm, Cards, or NetBanking.
+                  </p>
+                </div>
+              </div>
+
+              <a
+                href="#razorpay-donate"
+                className="w-full py-3 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-md transition-all"
+              >
+                <Heart className="w-4 h-4 fill-white" />
+                <span>Donate Online via Razorpay</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
             </div>
           </div>
 

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     '80G tax exemption donation',
     'Child education NGO Lucknow UP',
     'Rural development India',
-    'Paytm UPI donation',
+    'Razorpay NGO donation',
   ],
   authors: [{ name: 'Samaj Kalyan Samiti' }],
   icons: {

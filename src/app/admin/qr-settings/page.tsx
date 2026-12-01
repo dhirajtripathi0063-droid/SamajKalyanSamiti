@@ -91,10 +91,10 @@ export default function AdminQrSettingsPage() {
       {/* Title */}
       <div>
         <h1 className="text-2xl font-extrabold font-heading text-slate-900">
-          Paytm QR, UPI & Banking Gateway Configuration
+          Razorpay Gateway & Banking Configuration
         </h1>
         <p className="text-xs text-slate-500 mt-0.5">
-          Configure active UPI VPA, QR code preview, direct settlement bank accounts, and statutory 80G credentials.
+          View Razorpay integration status, direct settlement bank accounts, and statutory 80G credentials.
         </p>
       </div>
 
@@ -115,33 +115,42 @@ export default function AdminQrSettingsPage() {
       <form onSubmit={handleSave} className="space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           
-          {/* Active QR Code Preview Card */}
+          {/* Active Razorpay Gateway Card */}
           <div className="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm text-center space-y-4">
             <div className="flex items-center justify-between border-b pb-2">
               <h3 className="font-heading font-bold text-sm text-slate-900 flex items-center gap-2">
-                <QrCode className="w-4 h-4 text-orange-600" />
-                <span>Live Paytm UPI QR</span>
+                <ShieldCheck className="w-4 h-4 text-orange-600" />
+                <span>Razorpay Payment Gateway</span>
               </h3>
               <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">
-                Active Merchant
+                UPI • Cards • NetBanking
               </span>
             </div>
 
-            <div className="inline-block p-3 bg-white border border-slate-200 rounded-2xl shadow-md">
-              <div className="relative w-48 h-64 mx-auto">
+            <div className="inline-block p-4 bg-gradient-to-br from-slate-900 to-slate-800 text-white border border-slate-700 rounded-2xl shadow-md w-full space-y-3">
+              <div className="relative w-16 h-16 mx-auto rounded-full overflow-hidden border-2 border-amber-400 bg-white">
                 <Image
-                  src={settings.upiQrUrl || '/images/paytm-qr.jpg'}
-                  alt="Paytm QR Code"
+                  src="/images/logo.jpg"
+                  alt="Samaj Kalyan Samiti Logo"
                   fill
-                  className="object-contain"
+                  className="object-cover"
                   priority
                 />
+              </div>
+              <div>
+                <p className="font-bold text-sm text-white">Samaaj Kalyaan Samiti</p>
+                <p className="text-[11px] text-amber-300 mt-0.5">
+                  Dynamic UPI QR, GPay, PhonePe, Paytm, Cards & NetBanking
+                </p>
+              </div>
+              <div className="text-[11px] bg-white/10 rounded-xl p-2.5 text-left font-mono text-slate-200 space-y-1">
+                <p>Env Keys: RAZORPAY_KEY_ID</p>
+                <p>Secret: RAZORPAY_KEY_SECRET</p>
               </div>
             </div>
 
             <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-left space-y-1">
-              <p className="text-slate-500 text-[11px]">Merchant Name:</p>
-              <strong className="text-slate-900 block font-semibold">Samaaj Kalyaan Samiti</strong>
+              <p className="text-slate-500 text-[11px]">Fallback UPI VPA:</p>
               <div className="flex items-center justify-between pt-1">
                 <span className="font-mono text-emerald-700 text-xs break-all">{settings.upiId}</span>
                 <button
@@ -155,7 +164,7 @@ export default function AdminQrSettingsPage() {
             </div>
 
             <div className="text-[11px] text-slate-500">
-              *Transactions made via this QR settle directly into the organization's verified Axis Bank account.
+              *Razorpay settlements deposit directly into the organization&apos;s verified Axis Bank account.
             </div>
           </div>
 

@@ -56,7 +56,7 @@ const MILESTONES = [
     title: '48,500+ Lives Touched Across 125 Villages',
     subtitle: 'Comprehensive Social Welfare & Modern Digital Portal',
     description:
-      'Expanding our daily Annapurna Langar to 1,200 hot meals daily, Gaushala sheltering 3,500+ cows, and digital payment integration via verified Paytm UPI for global donor transparency.',
+      'Expanding our daily Annapurna Langar to 1,200 hot meals daily, Gaushala sheltering 3,500+ cows, and seamless online donations via Razorpay Checkout for complete donor transparency.',
     image: 'https://images.unsplash.com/photo-1527153857715-3908f2bae5e8?auto=format&fit=crop&q=80&w=1000',
     stats: '48,500+ Beneficiaries',
   },

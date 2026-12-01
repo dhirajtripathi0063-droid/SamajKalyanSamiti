@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import mongoose from 'mongoose';
 import { connectToDatabase } from '@/lib/mongodb';
 import { Donation } from '@/models/Donation';
 import { Cause } from '@/models/Cause';
@@ -45,6 +46,8 @@ export async function GET(req: Request) {
       frequency: d.frequency,
       paymentMethod: d.paymentMethod,
       transactionId: d.transactionId,
+      razorpayOrderId: d.razorpayOrderId,
+      razorpayPaymentId: d.razorpayPaymentId,
       screenshotUrl: d.screenshotUrl,
       status: d.status,
       notes: d.notes,
@@ -111,7 +114,7 @@ export async function POST(req: Request) {
       causeId,
       causeTitle: causeTitle || 'General Social Welfare Fund',
       frequency: frequency || 'one-time',
-      paymentMethod: paymentMethod || 'UPI_QR',
+      paymentMethod: paymentMethod || 'BANK_TRANSFER',
       transactionId: transactionId ? transactionId.trim() : undefined,
       screenshotUrl,
       status: initialStatus,
@@ -123,8 +126,11 @@ export async function POST(req: Request) {
 
     // Update Cause raised amount if verified
     if (initialStatus === 'VERIFIED') {
+      const causeQuery = mongoose.Types.ObjectId.isValid(causeId)
+        ? { _id: causeId }
+        : { $or: [{ slug: causeId }, { title: causeTitle }] };
       await Cause.findOneAndUpdate(
-        { $or: [{ _id: causeId }, { slug: causeId }] },
+        causeQuery,
         { $inc: { raisedAmount: numAmount, donorsCount: 1 } }
       ).catch(() => {});
     }

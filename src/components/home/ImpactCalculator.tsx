@@ -188,7 +188,7 @@ export default function ImpactCalculator({ onOpenDonateModal }: ImpactCalculator
           {/* Action CTA */}
           <div className="mt-8 pt-6 border-t border-slate-700 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="text-xs text-slate-400 text-center sm:text-left">
-              Official Paytm UPI: <span className="text-emerald-400 font-mono">samaajkalyaansamiti@ptaxis</span>
+              Razorpay Secured: <span className="text-emerald-400 font-medium">UPI, Cards & NetBanking • Instant 80G</span>
             </div>
             <button
               onClick={() => onOpenDonateModal(undefined, amount)}

@@ -21,9 +21,9 @@ import {
 
 const NAV_ITEMS = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard },
-  { href: '/admin/donations', label: 'Donations & UTR', icon: BadgeDollarSign },
+  { href: '/admin/donations', label: 'Donations & Ledger', icon: BadgeDollarSign },
   { href: '/admin/campaigns', label: 'Causes & CMS', icon: Heart },
-  { href: '/admin/qr-settings', label: 'Paytm QR & Bank', icon: QrCode },
+  { href: '/admin/qr-settings', label: 'Razorpay & Bank', icon: QrCode },
   { href: '/admin/inquiries', label: 'Inquiries & Volunteers', icon: MessageSquare },
   { href: '/admin/gallery', label: 'Photo Gallery', icon: ImageIcon },
 ];

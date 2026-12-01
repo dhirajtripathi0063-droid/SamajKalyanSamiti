@@ -133,27 +133,29 @@ export default function Footer() {
             </p>
           </div>
 
-          {/* Col 4: Official Paytm UPI Donation */}
+          {/* Col 4: Official Razorpay Online Donation */}
           <div className="space-y-3">
             <h4 className="text-white font-heading font-semibold text-base border-l-2 border-amber-500 pl-2.5 flex items-center gap-2">
-              <QrCode className="w-4 h-4 text-amber-400" /> Scan to Donate via UPI
+              <Lock className="w-4 h-4 text-amber-400" /> Online Seva via Razorpay
             </h4>
-            <div className="bg-white p-3.5 rounded-2xl flex items-center gap-3.5 shadow-lg max-w-[280px] border border-slate-200">
-              <div className="relative w-24 h-24 shrink-0 rounded-xl overflow-hidden">
-                <Image
-                  src="/images/paytm-qr.jpg"
-                  alt="Official Paytm UPI QR Code"
-                  fill
-                  className="object-contain"
-                />
-              </div>
-              <div className="text-xs text-slate-800 leading-tight">
-                <span className="font-bold block text-blue-900">Paytm • UPI</span>
-                <span className="font-semibold block text-slate-900">Samaaj Kalyaan Samiti</span>
-                <span className="font-mono text-[10px] text-emerald-700 break-all block mt-1">
-                  samaajkalyaansamiti@ptaxis
+            <div className="bg-slate-800/90 p-4 rounded-2xl space-y-2.5 shadow-lg border border-slate-700">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-amber-400">Razorpay Secured</span>
+                <span className="text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-700 px-2 py-0.5 rounded-full">
+                  80G Tax Free
                 </span>
               </div>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Donate seamlessly via UPI, GPay, PhonePe, Credit/Debit Cards, or NetBanking with instant 80G receipts.
+              </p>
+              <Link
+                href="/#razorpay-donate"
+                className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white rounded-xl text-xs font-bold transition-all"
+              >
+                <Heart className="w-3.5 h-3.5 fill-white" />
+                <span>Donate Now</span>
+                <ExternalLink className="w-3 h-3" />
+              </Link>
             </div>
             <p className="text-xs text-slate-400 flex items-center gap-1.5">
               <Mail className="w-3.5 h-3.5 text-orange-400" /> contact@samajkalyansamiti.org

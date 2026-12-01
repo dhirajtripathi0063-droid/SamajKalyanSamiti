@@ -138,12 +138,12 @@ export default function DonationBox({ onOpenDonateModal }: DonationBoxProps) {
           className="w-full py-3.5 bg-gradient-to-r from-orange-600 via-amber-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white rounded-xl font-bold text-sm shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center gap-2 group"
         >
           <Heart className="w-4 h-4 fill-white" />
-          <span>Donate ₹{activeAmount || 0} via Paytm / UPI</span>
+          <span>Donate ₹{activeAmount || 0} via Razorpay</span>
           <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
         </button>
 
         <p className="text-[11px] text-center text-slate-500">
-          Official UPI: <span className="font-mono text-emerald-700 font-semibold">samaajkalyaansamiti@ptaxis</span>
+          Secured by <span className="font-semibold text-emerald-700">Razorpay</span> • UPI, Cards & NetBanking
         </p>
       </form>
     </div>
