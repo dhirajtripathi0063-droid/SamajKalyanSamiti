@@ -325,6 +325,65 @@ export default function AdminQrSettingsPage() {
               </div>
             </div>
 
+            {/* Social Media Links */}
+            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+              <h3 className="font-heading font-bold text-sm text-slate-900 border-b pb-2 flex items-center gap-2">
+                <CheckCircle className="w-4 h-4 text-orange-600" />
+                <span>Official Social Media Links</span>
+              </h3>
+
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Instagram URL
+                  </label>
+                  <input
+                    type="url"
+                    value={settings.socialLinks?.instagram || ''}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        socialLinks: { ...settings.socialLinks, instagram: e.target.value },
+                      })
+                    }
+                    className="w-full border border-slate-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    YouTube Channel URL
+                  </label>
+                  <input
+                    type="url"
+                    value={settings.socialLinks?.youtube || ''}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        socialLinks: { ...settings.socialLinks, youtube: e.target.value },
+                      })
+                    }
+                    className="w-full border border-slate-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Facebook Page URL
+                  </label>
+                  <input
+                    type="url"
+                    value={settings.socialLinks?.facebook || ''}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        socialLinks: { ...settings.socialLinks, facebook: e.target.value },
+                      })
+                    }
+                    className="w-full border border-slate-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
             <button
               type="submit"
               disabled={saving}

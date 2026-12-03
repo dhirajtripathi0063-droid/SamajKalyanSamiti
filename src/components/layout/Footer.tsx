@@ -1,4 +1,6 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -8,12 +10,28 @@ import {
   Phone,
   MapPin,
   ExternalLink,
-  QrCode,
   Building2,
   Lock,
+  Instagram,
+  Youtube,
+  Facebook,
 } from 'lucide-react';
+import { defaultSettings } from '@/lib/mockStore';
 
 export default function Footer() {
+  const [socialLinks, setSocialLinks] = useState(defaultSettings.socialLinks);
+
+  useEffect(() => {
+    fetch('/api/settings')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && data.data?.socialLinks) {
+          setSocialLinks((prev) => ({ ...prev, ...data.data.socialLinks }));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   return (
     <footer className="bg-slate-900 text-slate-300 pt-16 pb-8 border-t-4 border-orange-500">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -53,6 +71,45 @@ export default function Footer() {
                 <br />
                 NITI Aayog Darpan UID: <strong>UP/2021/0284918</strong>
               </span>
+            </div>
+
+            {/* Official Social Media Channels */}
+            <div className="pt-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
+                Follow Us On Social Media
+              </span>
+              <div className="flex items-center gap-2.5">
+                <a
+                  href={socialLinks.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Samaj Kalyan Samiti Instagram"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-tr from-pink-600/90 via-rose-500/90 to-amber-500/90 hover:opacity-95 text-white text-xs font-semibold shadow-sm transition-all"
+                >
+                  <Instagram className="w-3.5 h-3.5" />
+                  <span>Instagram</span>
+                </a>
+                <a
+                  href={socialLinks.youtube}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Samaj Kalyan Samiti YouTube"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shadow-sm transition-all"
+                >
+                  <Youtube className="w-3.5 h-3.5" />
+                  <span>YouTube</span>
+                </a>
+                <a
+                  href={socialLinks.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Samaj Kalyan Samiti Facebook"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-all"
+                >
+                  <Facebook className="w-3.5 h-3.5" />
+                  <span>Facebook</span>
+                </a>
+              </div>
             </div>
           </div>
 

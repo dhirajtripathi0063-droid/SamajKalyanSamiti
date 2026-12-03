@@ -15,6 +15,10 @@ import {
   CreditCard,
   Lock,
   Sparkles,
+  QrCode,
+  Copy,
+  Check,
+  ExternalLink,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { initiateRazorpayDonation } from '@/lib/razorpayClient';
@@ -88,10 +92,17 @@ export default function DonationModal({ isOpen, onClose, defaultCauseId, default
   const [address, setAddress] = useState('');
 
   // Payment Submission
-  const [paymentMethod, setPaymentMethod] = useState<'RAZORPAY' | 'BANK_TRANSFER'>('RAZORPAY');
+  const [paymentMethod, setPaymentMethod] = useState<'RAZORPAY' | 'UPI_QR' | 'BANK_TRANSFER'>('RAZORPAY');
   const [transactionId, setTransactionId] = useState('');
+  const [copiedUpi, setCopiedUpi] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  const handleCopyUPI = () => {
+    navigator.clipboard.writeText('samaajkalyaansamiti@ptaxis');
+    setCopiedUpi(true);
+    setTimeout(() => setCopiedUpi(false), 2500);
+  };
 
   // Created donation result
   const [createdDonation, setCreatedDonation] = useState<any>(null);
@@ -159,7 +170,7 @@ export default function DonationModal({ isOpen, onClose, defaultCauseId, default
     );
   };
 
-  const handleSubmitBankTransfer = async () => {
+  const handleSubmitManualPayment = async () => {
     setIsSubmitting(true);
     setErrorMessage('');
 
@@ -177,8 +188,10 @@ export default function DonationModal({ isOpen, onClose, defaultCauseId, default
           causeId: selectedCauseId,
           causeTitle: currentCause.title,
           frequency,
-          paymentMethod: 'BANK_TRANSFER',
-          transactionId: transactionId || `NEFT-${Date.now().toString().slice(-8)}`,
+          paymentMethod: paymentMethod === 'UPI_QR' ? 'UPI_QR' : 'BANK_TRANSFER',
+          transactionId:
+            transactionId ||
+            `${paymentMethod === 'UPI_QR' ? 'UPI' : 'NEFT'}-${Date.now().toString().slice(-8)}`,
         }),
       });
 
@@ -477,31 +490,42 @@ export default function DonationModal({ isOpen, onClose, defaultCauseId, default
             </form>
           )}
 
-          {/* STEP 3: Payment Screen (Razorpay Gateway + Bank Transfer Fallback) */}
+          {/* STEP 3: Payment Screen (Razorpay Gateway, Direct UPI QR, or Bank Transfer) */}
           {step === 3 && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between p-1 bg-slate-100 rounded-xl text-xs font-bold">
+              <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl text-[11px] sm:text-xs font-bold">
                 <button
                   type="button"
                   onClick={() => setPaymentMethod('RAZORPAY')}
-                  className={`flex-1 py-2 rounded-lg flex items-center justify-center gap-1.5 ${
+                  className={`py-2 px-1 rounded-lg flex items-center justify-center gap-1 ${
                     paymentMethod === 'RAZORPAY'
                       ? 'bg-white text-orange-600 shadow-sm'
                       : 'text-slate-600'
                   }`}
                 >
-                  <CreditCard className="w-4 h-4" /> Razorpay (UPI / Card / NetBanking)
+                  <CreditCard className="w-3.5 h-3.5 shrink-0" /> <span>Razorpay</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod('UPI_QR')}
+                  className={`py-2 px-1 rounded-lg flex items-center justify-center gap-1 ${
+                    paymentMethod === 'UPI_QR'
+                      ? 'bg-white text-orange-600 shadow-sm'
+                      : 'text-slate-600'
+                  }`}
+                >
+                  <QrCode className="w-3.5 h-3.5 shrink-0" /> <span>Direct QR</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPaymentMethod('BANK_TRANSFER')}
-                  className={`flex-1 py-2 rounded-lg flex items-center justify-center gap-1.5 ${
+                  className={`py-2 px-1 rounded-lg flex items-center justify-center gap-1 ${
                     paymentMethod === 'BANK_TRANSFER'
                       ? 'bg-white text-orange-600 shadow-sm'
                       : 'text-slate-600'
                   }`}
                 >
-                  <Building2 className="w-4 h-4" /> Direct Bank (NEFT)
+                  <Building2 className="w-3.5 h-3.5 shrink-0" /> <span>Bank NEFT</span>
                 </button>
               </div>
 
@@ -572,6 +596,81 @@ export default function DonationModal({ isOpen, onClose, defaultCauseId, default
                     </button>
                   </div>
                 </div>
+              ) : paymentMethod === 'UPI_QR' ? (
+                <div className="space-y-4">
+                  <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center space-y-3">
+                    <div className="relative w-full aspect-[637/1024] max-w-[200px] mx-auto bg-white rounded-2xl overflow-hidden shadow-md border border-slate-200">
+                      <Image
+                        src="/images/paytm-qr.jpg"
+                        alt="Official UPI QR Code"
+                        fill
+                        className="object-contain"
+                        priority
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-center gap-2">
+                      <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-200 text-xs">
+                        <span className="text-slate-500 font-mono">UPI:</span>
+                        <strong className="font-mono text-emerald-700">samaajkalyaansamiti@ptaxis</strong>
+                        <button
+                          type="button"
+                          onClick={handleCopyUPI}
+                          className="p-1 hover:bg-slate-100 rounded text-slate-600"
+                          title="Copy UPI ID"
+                        >
+                          {copiedUpi ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <a
+                      href={`upi://pay?pa=samaajkalyaansamiti@ptaxis&pn=Samaaj%20Kalyaan%20Samiti&am=${activeAmount}&cu=INR`}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-blue-50 px-3.5 py-2 rounded-lg hover:bg-blue-100 transition-colors"
+                    >
+                      <span>Pay ₹{activeAmount.toLocaleString('en-IN')} via Mobile UPI App</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Enter 12-Digit UPI / UTR Reference Number *
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. 431809214819"
+                      value={transactionId}
+                      onChange={(e) => setTransactionId(e.target.value)}
+                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm font-mono focus:ring-2 focus:ring-orange-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-3 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setStep(2)}
+                      className="px-4 py-3 border border-slate-300 rounded-xl text-slate-700 font-semibold text-sm hover:bg-slate-50 transition-colors flex items-center gap-1.5"
+                    >
+                      <ArrowLeft className="w-4 h-4" /> Back
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={handleSubmitManualPayment}
+                      className="flex-1 py-3.5 bg-gradient-to-r from-emerald-600 to-green-700 hover:from-emerald-700 hover:to-green-800 text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-md transition-all disabled:opacity-50"
+                    >
+                      {isSubmitting ? (
+                        <span>Recording Donation...</span>
+                      ) : (
+                        <>
+                          <CheckCircle className="w-4 h-4" />
+                          <span>I Have Paid ₹{activeAmount} via QR</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
               ) : (
                 <div className="space-y-4">
                   <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs space-y-2 text-slate-700">
@@ -607,7 +706,7 @@ export default function DonationModal({ isOpen, onClose, defaultCauseId, default
                     <button
                       type="button"
                       disabled={isSubmitting}
-                      onClick={handleSubmitBankTransfer}
+                      onClick={handleSubmitManualPayment}
                       className="flex-1 py-3.5 bg-gradient-to-r from-emerald-600 to-green-700 hover:from-emerald-700 hover:to-green-800 text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-md transition-all disabled:opacity-50"
                     >
                       {isSubmitting ? (

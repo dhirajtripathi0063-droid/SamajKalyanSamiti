@@ -28,10 +28,16 @@ const SettingsSchema = new Schema<SettingsDocument>(
       branch: { type: String, default: 'Civil Lines, Lucknow' },
     },
     socialLinks: {
-      facebook: { type: String, default: 'https://facebook.com/samajkalyansamiti' },
+      facebook: { type: String, default: 'https://www.facebook.com/share/17XtNwpt96/?mibextid=wwXIfr' },
       twitter: { type: String, default: 'https://twitter.com/samajkalyansamiti' },
-      instagram: { type: String, default: 'https://instagram.com/samajkalyansamiti' },
-      youtube: { type: String, default: 'https://youtube.com/@samajkalyansamiti' },
+      instagram: {
+        type: String,
+        default: 'https://www.instagram.com/samaaj_kalyaan_samiti?igsh=YWFsMzlxZG93ejl0&utm_source=ig_contact_invite',
+      },
+      youtube: {
+        type: String,
+        default: 'https://youtube.com/channel/UCD5XkfQhUB2DgVKk9q7kk9g?si=cdDT79Q_J1jqbG-J',
+      },
       linkedin: { type: String, default: 'https://linkedin.com/company/samaj-kalyan-samiti' },
     },
   },

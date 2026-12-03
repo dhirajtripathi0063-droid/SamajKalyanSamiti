@@ -25,10 +25,10 @@ export const defaultSettings: IOrganizationSettings = {
     branch: 'Civil Lines, Lucknow',
   },
   socialLinks: {
-    facebook: 'https://facebook.com/samajkalyansamiti',
+    facebook: 'https://www.facebook.com/share/17XtNwpt96/?mibextid=wwXIfr',
     twitter: 'https://twitter.com/samajkalyansamiti',
-    instagram: 'https://instagram.com/samajkalyansamiti',
-    youtube: 'https://youtube.com/@samajkalyansamiti',
+    instagram: 'https://www.instagram.com/samaaj_kalyaan_samiti?igsh=YWFsMzlxZG93ejl0&utm_source=ig_contact_invite',
+    youtube: 'https://youtube.com/channel/UCD5XkfQhUB2DgVKk9q7kk9g?si=cdDT79Q_J1jqbG-J',
     linkedin: 'https://linkedin.com/company/samaj-kalyan-samiti',
   },
 };

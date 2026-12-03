@@ -3,7 +3,18 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Heart, Menu, X, ShieldCheck, PhoneCall, ArrowRight, Lock } from 'lucide-react';
+import {
+  Heart,
+  Menu,
+  X,
+  ShieldCheck,
+  PhoneCall,
+  ArrowRight,
+  Instagram,
+  Youtube,
+  Facebook,
+} from 'lucide-react';
+import { defaultSettings } from '@/lib/mockStore';
 
 interface NavbarProps {
   onOpenDonate?: (causeId?: string) => void;
@@ -12,6 +23,7 @@ interface NavbarProps {
 export default function Navbar({ onOpenDonate }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [socialLinks, setSocialLinks] = useState(defaultSettings.socialLinks);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -19,6 +31,17 @@ export default function Navbar({ onOpenDonate }: NavbarProps) {
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    fetch('/api/settings')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && data.data?.socialLinks) {
+          setSocialLinks((prev) => ({ ...prev, ...data.data.socialLinks }));
+        }
+      })
+      .catch(() => {});
   }, []);
 
   return (
@@ -37,6 +60,35 @@ export default function Navbar({ onOpenDonate }: NavbarProps) {
             <a href="tel:+919876543210" className="flex items-center gap-1 hover:underline">
               <PhoneCall className="w-3 h-3" /> Helpline: +91 98765 43210
             </a>
+            <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-white/25">
+              <a
+                href={socialLinks.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="hover:text-amber-200 transition-colors"
+              >
+                <Instagram className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href={socialLinks.youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="YouTube"
+                className="hover:text-amber-200 transition-colors"
+              >
+                <Youtube className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href={socialLinks.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                className="hover:text-amber-200 transition-colors"
+              >
+                <Facebook className="w-3.5 h-3.5" />
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -202,6 +254,33 @@ export default function Navbar({ onOpenDonate }: NavbarProps) {
                 >
                   Register
                 </Link>
+              </div>
+
+              <div className="flex items-center justify-center gap-4 pt-2 border-t border-slate-100">
+                <a
+                  href={socialLinks.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-pink-600"
+                >
+                  <Instagram className="w-4 h-4" /> Instagram
+                </a>
+                <a
+                  href={socialLinks.youtube}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-red-600"
+                >
+                  <Youtube className="w-4 h-4" /> YouTube
+                </a>
+                <a
+                  href={socialLinks.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600"
+                >
+                  <Facebook className="w-4 h-4" /> Facebook
+                </a>
               </div>
 
               <button

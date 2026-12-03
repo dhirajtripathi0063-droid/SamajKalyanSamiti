@@ -1,11 +1,40 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { Mail, Phone, MapPin, Send, CheckCircle, ShieldCheck, Heart, UserPlus, MessageSquare, CreditCard, Lock, ArrowRight } from 'lucide-react';
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Send,
+  CheckCircle,
+  ShieldCheck,
+  Heart,
+  UserPlus,
+  MessageSquare,
+  CreditCard,
+  Lock,
+  ArrowRight,
+  Instagram,
+  Youtube,
+  Facebook,
+} from 'lucide-react';
+import { defaultSettings } from '@/lib/mockStore';
 
 export default function ContactSection() {
+  const [socialLinks, setSocialLinks] = useState(defaultSettings.socialLinks);
   const [formType, setFormType] = useState<'contact' | 'volunteer'>('contact');
+
+  useEffect(() => {
+    fetch('/api/settings')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && data.data?.socialLinks) {
+          setSocialLinks((prev) => ({ ...prev, ...data.data.socialLinks }));
+        }
+      })
+      .catch(() => {});
+  }, []);
   
   // Form fields
   const [name, setName] = useState('');
@@ -111,8 +140,37 @@ export default function ContactSection() {
                 </div>
               </div>
 
-              <div className="pt-2 border-t text-xs text-slate-500">
-                Working Hours: Monday to Saturday, 9:00 AM – 6:30 PM
+              <div className="pt-2 border-t text-xs text-slate-500 space-y-3">
+                <p>Working Hours: Monday to Saturday, 9:00 AM – 6:30 PM</p>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <a
+                    href={socialLinks.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 text-xs font-bold transition-colors"
+                  >
+                    <Instagram className="w-3.5 h-3.5" />
+                    <span>Instagram</span>
+                  </a>
+                  <a
+                    href={socialLinks.youtube}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition-colors"
+                  >
+                    <Youtube className="w-3.5 h-3.5" />
+                    <span>YouTube</span>
+                  </a>
+                  <a
+                    href={socialLinks.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition-colors"
+                  >
+                    <Facebook className="w-3.5 h-3.5" />
+                    <span>Facebook</span>
+                  </a>
+                </div>
               </div>
             </div>
 

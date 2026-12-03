@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import confetti from 'canvas-confetti';
 import {
   ShieldCheck,
@@ -21,6 +22,9 @@ import {
   QrCode,
   Landmark,
   Wallet,
+  Maximize2,
+  ExternalLink,
+  X,
 } from 'lucide-react';
 import { initiateRazorpayDonation } from '@/lib/razorpayClient';
 
@@ -50,6 +54,7 @@ export default function RazorpaySection({ onOpenDonateModal }: RazorpaySectionPr
   const [frequency, setFrequency] = useState<'one-time' | 'monthly'>('one-time');
   const [selectedAmount, setSelectedAmount] = useState<number>(1100);
   const [customAmount, setCustomAmount] = useState<string>('');
+  const [paymentMode, setPaymentMode] = useState<'razorpay' | 'qr'>('razorpay');
 
   // Donor form state
   const [donorName, setDonorName] = useState('');
@@ -63,7 +68,9 @@ export default function RazorpaySection({ onOpenDonateModal }: RazorpaySectionPr
   const [verifiedDonation, setVerifiedDonation] = useState<any>(null);
   const [gatewayStatus, setGatewayStatus] = useState<'loading' | 'live' | 'test' | 'unconfigured'>('loading');
 
-  // Bank drawer copy states
+  // QR & Bank copy / zoom states
+  const [copiedUpi, setCopiedUpi] = useState(false);
+  const [isQrZoomed, setIsQrZoomed] = useState(false);
   const [showBankDetails, setShowBankDetails] = useState(false);
   const [copiedAccount, setCopiedAccount] = useState(false);
   const [copiedIfsc, setCopiedIfsc] = useState(false);
@@ -91,6 +98,13 @@ export default function RazorpaySection({ onOpenDonateModal }: RazorpaySectionPr
 
   const activeAmount = customAmount ? Number(customAmount) : selectedAmount;
   const currentCause = causes.find((c) => c.id === selectedCauseId) || causes[0];
+  const upiIntentUrl = `upi://pay?pa=samaajkalyaansamiti@ptaxis&pn=Samaaj%20Kalyaan%20Samiti&am=${activeAmount || 1100}&cu=INR`;
+
+  const handleCopyUPI = () => {
+    navigator.clipboard.writeText('samaajkalyaansamiti@ptaxis');
+    setCopiedUpi(true);
+    setTimeout(() => setCopiedUpi(false), 2500);
+  };
 
   const handleCopyAccount = () => {
     navigator.clipboard.writeText('92102004819284');
@@ -160,44 +174,86 @@ export default function RazorpaySection({ onOpenDonateModal }: RazorpaySectionPr
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-100 text-orange-800 border border-orange-200 text-xs font-bold uppercase tracking-wider shadow-xs">
             <Lock className="w-3.5 h-3.5 text-orange-600" />
-            <span>Razorpay Secured Payment Gateway • त्वरित ऑनलाइन दान</span>
+            <span>Razorpay Gateway & Direct UPI QR • त्वरित ऑनलाइन दान</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-heading text-slate-900 tracking-tight leading-tight">
-            Donate Securely via UPI, Cards & NetBanking
+            Donate via Razorpay or Scan Direct QR
           </h2>
           <p className="text-slate-600 text-xs sm:text-base leading-relaxed">
-            Every rupee directly sustains Gaushala cattle, underprivileged children schooling, and free rural surgeries.
-            Powered by <strong>Razorpay</strong> with instant auto-verified <strong>Section 80G Tax Receipts</strong>.
+            Contribute instantly via <strong>Razorpay</strong> (UPI, Cards, NetBanking) or scan our{' '}
+            <strong>Official UPI QR Code</strong> directly. Eligible for{' '}
+            <strong>50% Tax Exemption under Section 80G</strong>.
           </p>
         </div>
 
-        {/* Main Balanced Grid: Left (Interactive Razorpay Checkout) + Right (Guidance, Payment Modes, Bank Details) */}
+        {/* Main Balanced Grid: Left (Razorpay / Direct QR Switcher) + Right (Guidance, Payment Modes, Bank Details) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch max-w-6xl mx-auto">
-          {/* Left Column: Direct Razorpay Payment Card */}
+          {/* Left Column: Payment Card with Mode Switcher */}
           <div className="lg:col-span-6 flex flex-col justify-between bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200/90 ring-4 ring-orange-500/5">
-            {/* Top Status Bar */}
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
-              <div className="flex items-center gap-2">
-                <span
-                  className={`w-2.5 h-2.5 rounded-full ${
-                    gatewayStatus === 'unconfigured'
-                      ? 'bg-amber-500'
-                      : 'bg-emerald-500 animate-pulse'
-                  }`}
-                />
-                <span className="text-xs font-bold text-slate-800">
-                  Razorpay Checkout{' '}
-                  {gatewayStatus === 'live'
-                    ? '(Live Mode)'
-                    : gatewayStatus === 'test'
-                    ? '(Test Mode)'
-                    : ''}
+            {/* Top Status Bar & Mode Tabs */}
+            <div className="space-y-4 mb-5">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`w-2.5 h-2.5 rounded-full ${
+                      paymentMode === 'razorpay' && gatewayStatus === 'unconfigured'
+                        ? 'bg-amber-500'
+                        : 'bg-emerald-500 animate-pulse'
+                    }`}
+                  />
+                  <span className="text-xs font-bold text-slate-800">
+                    {paymentMode === 'razorpay'
+                      ? `Razorpay Checkout ${
+                          gatewayStatus === 'live'
+                            ? '(Live)'
+                            : gatewayStatus === 'test'
+                            ? '(Test)'
+                            : ''
+                        }`
+                      : 'Direct UPI QR Standee'}
+                  </span>
+                </div>
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>80G Tax Free</span>
                 </span>
               </div>
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                <span>80G Instant Receipt</span>
-              </span>
+
+              {/* Switch between Razorpay and Direct QR Code */}
+              {!verifiedDonation && (
+                <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl text-xs font-bold">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPaymentMode('razorpay');
+                      setErrorMsg('');
+                    }}
+                    className={`py-2.5 px-2 rounded-lg flex items-center justify-center gap-1.5 transition-all ${
+                      paymentMode === 'razorpay'
+                        ? 'bg-white text-orange-600 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <CreditCard className="w-4 h-4" />
+                    <span>Pay via Razorpay</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPaymentMode('qr');
+                      setErrorMsg('');
+                    }}
+                    className={`py-2.5 px-2 rounded-lg flex items-center justify-center gap-1.5 transition-all ${
+                      paymentMode === 'qr'
+                        ? 'bg-white text-orange-600 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <QrCode className="w-4 h-4" />
+                    <span>Scan QR Directly</span>
+                  </button>
+                </div>
+              )}
             </div>
 
             {verifiedDonation ? (
@@ -247,7 +303,118 @@ export default function RazorpaySection({ onOpenDonateModal }: RazorpaySectionPr
                   </button>
                 </div>
               </div>
+            ) : paymentMode === 'qr' ? (
+              /* TAB 2: DIRECT SCAN QR CODE PAYMENT */
+              <div className="flex-1 flex flex-col justify-between space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                    Scan with Paytm / GPay / PhonePe / BHIM
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsQrZoomed(true)}
+                    className="text-[11px] font-semibold text-orange-600 hover:text-orange-700 flex items-center gap-1 bg-orange-50 hover:bg-orange-100 px-2.5 py-1 rounded-full transition-colors"
+                  >
+                    <Maximize2 className="w-3 h-3" />
+                    <span>Zoom QR</span>
+                  </button>
+                </div>
+
+                {/* Official Standee QR in True 637:1024 Aspect Ratio */}
+                <div
+                  onClick={() => setIsQrZoomed(true)}
+                  className="relative w-full aspect-[637/1024] max-w-[240px] mx-auto rounded-2xl overflow-hidden bg-slate-50 border-2 border-slate-200 shadow-md cursor-pointer group"
+                >
+                  <Image
+                    src="/images/paytm-qr.jpg"
+                    alt="Official UPI QR Code for Samaaj Kalyaan Samiti"
+                    fill
+                    className="object-contain"
+                    sizes="240px"
+                  />
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center">
+                    <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-black/75 text-white text-[11px] font-bold px-3 py-1 rounded-full">
+                      Click to Enlarge
+                    </span>
+                  </div>
+                </div>
+
+                {/* Quick Amount Chips for Mobile Deep Link */}
+                <div className="grid grid-cols-5 gap-1.5">
+                  {DONATION_PRESETS.map((p) => {
+                    const isSelected = !customAmount && selectedAmount === p.amount;
+                    return (
+                      <button
+                        key={p.amount}
+                        type="button"
+                        onClick={() => {
+                          setCustomAmount('');
+                          setSelectedAmount(p.amount);
+                        }}
+                        className={`py-1.5 rounded-lg text-xs font-bold transition-all text-center ${
+                          isSelected
+                            ? 'bg-orange-600 text-white shadow-sm'
+                            : 'bg-slate-100 hover:bg-orange-50 text-slate-700 border border-slate-200'
+                        }`}
+                      >
+                        {p.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* 1-Click Copy UPI ID */}
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                  <div className="overflow-hidden">
+                    <span className="text-[10px] text-slate-400 font-bold block uppercase leading-none">
+                      Official UPI ID:
+                    </span>
+                    <span className="font-mono text-xs font-bold text-emerald-800 truncate block mt-0.5">
+                      samaajkalyaansamiti@ptaxis
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyUPI}
+                    className="px-3 py-1.5 bg-white hover:bg-orange-50 text-slate-700 hover:text-orange-600 border border-slate-300 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors shrink-0"
+                  >
+                    {copiedUpi ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        <span className="text-emerald-700">Copied!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5 text-slate-500" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="space-y-2">
+                  <a
+                    href={upiIntentUrl}
+                    className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 shadow-sm"
+                  >
+                    <Smartphone className="w-4 h-4" />
+                    <span>Open UPI App to Pay ₹{(activeAmount || 1100).toLocaleString('en-IN')}</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={() => onOpenDonateModal(selectedCauseId, activeAmount || 1100)}
+                    className="w-full py-3 bg-gradient-to-r from-emerald-600 to-green-700 hover:from-emerald-700 hover:to-green-800 text-white rounded-xl font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2"
+                  >
+                    <CheckCircle className="w-4 h-4" />
+                    <span>I Have Paid via QR • Submit UTR for 80G Receipt</span>
+                  </button>
+                </div>
+              </div>
             ) : (
+              /* TAB 1: RAZORPAY CHECKOUT FORM */
               <form onSubmit={handlePayWithRazorpay} className="space-y-4 flex-1 flex flex-col justify-between">
                 <div className="space-y-4">
                   {errorMsg && (
@@ -421,13 +588,13 @@ export default function RazorpaySection({ onOpenDonateModal }: RazorpaySectionPr
             )}
           </div>
 
-          {/* Right Column: Step-by-Step Razorpay Guide, Accepted Methods & Bank Details */}
-          <div className="lg:col-span-6 flex flex-col justify-between bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200/90 space-y-6">
+          {/* Right Column: Step-by-Step Guide, Direct QR Quick Card & Bank Details */}
+          <div className="lg:col-span-6 flex flex-col justify-between bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200/90 space-y-5">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
               <div>
                 <span className="text-xs font-bold text-orange-600 uppercase tracking-wider block">
-                  Seamless Digital Seva
+                  Flexible Payment Options
                 </span>
                 <h3 className="text-xl sm:text-2xl font-heading font-bold text-slate-900">
                   Instant Payment & 80G Certification
@@ -435,22 +602,23 @@ export default function RazorpaySection({ onOpenDonateModal }: RazorpaySectionPr
               </div>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-800 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-200 shrink-0">
                 <Sparkles className="w-4 h-4 text-blue-600" />
-                <span>Powered by Razorpay</span>
+                <span>Razorpay + UPI QR</span>
               </span>
             </div>
 
             {/* 3 Steps */}
-            <div className="space-y-3.5">
+            <div className="space-y-3">
               <div className="flex items-start gap-3.5 p-3 rounded-2xl bg-slate-50/70 border border-slate-100">
                 <div className="w-8 h-8 rounded-full bg-orange-600 text-white font-bold flex items-center justify-center text-sm shrink-0">
                   1
                 </div>
                 <div>
                   <strong className="text-sm font-bold text-slate-900 block">
-                    Enter Amount & Donor Details
+                    Choose Razorpay or Direct UPI QR
                   </strong>
                   <p className="text-xs text-slate-600 mt-0.5">
-                    Pick a cause and seva amount. Add your PAN card number if you want Section 80G income tax exemption.
+                    Use <strong>Pay via Razorpay</strong> for cards, netbanking & auto-verified UPI, or switch to{' '}
+                    <strong>Scan QR Directly</strong> to scan our official UPI QR standee.
                   </p>
                 </div>
               </div>
@@ -461,10 +629,10 @@ export default function RazorpaySection({ onOpenDonateModal }: RazorpaySectionPr
                 </div>
                 <div>
                   <strong className="text-sm font-bold text-slate-900 block">
-                    Pay Using Any Method in Razorpay Checkout
+                    Complete Contribution Securely
                   </strong>
                   <p className="text-xs text-slate-600 mt-0.5">
-                    Scan the dynamic Razorpay UPI QR or pay via Google Pay, PhonePe, Paytm, Visa/Mastercard/RuPay cards, or NetBanking.
+                    Supports Google Pay, PhonePe, Paytm, BHIM, Visa/Mastercard/RuPay cards, and all major Indian banks.
                   </p>
                 </div>
               </div>
@@ -475,20 +643,46 @@ export default function RazorpaySection({ onOpenDonateModal }: RazorpaySectionPr
                 </div>
                 <div>
                   <strong className="text-sm font-bold text-slate-900 block">
-                    Instant Cryptographic Verification & 80G Receipt
+                    Receive Certified 80G Tax Exemption Receipt
                   </strong>
                   <p className="text-xs text-slate-600 mt-0.5">
-                    No manual UTR waiting! Your donation is verified instantaneously and your official 80G tax receipt is ready to print.
+                    Download your official 80G tax receipt immediately for 50% Income Tax deduction under Section 80G.
                   </p>
                 </div>
               </div>
+            </div>
+
+            {/* Direct QR Quick Access Strip */}
+            <div className="p-3.5 rounded-2xl bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div
+                  onClick={() => setIsQrZoomed(true)}
+                  className="relative w-12 h-16 rounded-lg overflow-hidden border border-orange-300 bg-white shrink-0 cursor-pointer shadow-xs"
+                  title="Click to enlarge QR Code"
+                >
+                  <Image src="/images/paytm-qr.jpg" alt="Direct UPI QR" fill className="object-contain" />
+                </div>
+                <div className="text-xs">
+                  <strong className="text-slate-900 block">Prefer Scanning QR Code Directly?</strong>
+                  <span className="font-mono text-[11px] text-emerald-700 font-semibold">
+                    samaajkalyaansamiti@ptaxis
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPaymentMode('qr')}
+                className="px-3.5 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors shrink-0"
+              >
+                Open QR
+              </button>
             </div>
 
             {/* Accepted Payment Modes Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-1">
                 <QrCode className="w-5 h-5 text-orange-600 mx-auto" />
-                <span className="text-[11px] font-bold text-slate-800 block">UPI & Live QR</span>
+                <span className="text-[11px] font-bold text-slate-800 block">UPI & Direct QR</span>
               </div>
               <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-1">
                 <CreditCard className="w-5 h-5 text-blue-600 mx-auto" />
@@ -509,7 +703,7 @@ export default function RazorpaySection({ onOpenDonateModal }: RazorpaySectionPr
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
                   <Building2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                  <span>Prefer Direct Bank Transfer (NEFT / IMPS / RTGS)?</span>
+                  <span>Direct Bank Transfer (NEFT / IMPS / RTGS)</span>
                 </div>
                 <button
                   type="button"
@@ -583,6 +777,40 @@ export default function RazorpaySection({ onOpenDonateModal }: RazorpaySectionPr
           </div>
         </div>
       </div>
+
+      {/* Fullscreen QR Zoom Modal */}
+      {isQrZoomed && (
+        <div
+          onClick={() => setIsQrZoomed(false)}
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl flex flex-col items-center animate-in fade-in zoom-in-95 duration-200"
+          >
+            <button
+              onClick={() => setIsQrZoomed(false)}
+              className="absolute top-4 right-4 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <h4 className="text-base font-bold text-slate-900 mb-3">
+              Scan with Any UPI App
+            </h4>
+            <div className="relative w-full aspect-[637/1024] max-w-[300px] rounded-2xl overflow-hidden shadow-lg border border-slate-200">
+              <Image
+                src="/images/paytm-qr.jpg"
+                alt="Enlarged QR Code"
+                fill
+                className="object-contain"
+              />
+            </div>
+            <p className="mt-3 text-xs text-slate-600 font-mono font-bold">
+              UPI ID: samaajkalyaansamiti@ptaxis
+            </p>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
