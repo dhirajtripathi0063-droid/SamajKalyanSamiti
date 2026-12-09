@@ -18,12 +18,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Minimum donation amount is ₹10' }, { status: 400 });
     }
 
-    const { keyId, isConfigured } = getRazorpayCredentials();
+    const { keyId, isConfigured, isModeMismatch } = getRazorpayCredentials();
     if (!isConfigured) {
       return NextResponse.json(
         {
-          error:
-            'Razorpay API credentials are not configured yet. Please add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in .env.local and restart the server.',
+          error: isModeMismatch
+            ? 'Razorpay Key ID and Key Secret do not match (Live vs Test mode). Please update environment variables.'
+            : 'Razorpay API credentials are not configured yet. Please add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET and restart the server.',
         },
         { status: 503 }
       );
@@ -60,8 +61,12 @@ export async function POST(req: Request) {
     });
   } catch (error: any) {
     console.error('Razorpay create-order error:', error);
+    const statusCode = error?.statusCode === 401 ? 401 : 500;
+    const rawDesc = error?.error?.description || error?.message || '';
     const message =
-      error?.error?.description || error?.message || 'Failed to create Razorpay payment order';
-    return NextResponse.json({ error: message }, { status: 500 });
+      statusCode === 401 || rawDesc.toLowerCase().includes('authentication failed')
+        ? 'Razorpay API Authentication Failed: Please verify RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET are active & matching in Razorpay Dashboard (or use Direct QR / Bank NEFT).'
+        : rawDesc || 'Failed to create Razorpay payment order';
+    return NextResponse.json({ error: message }, { status: statusCode });
   }
 }

@@ -174,10 +174,14 @@ export default function DonationModal({ isOpen, onClose, defaultCauseId, default
     setIsSubmitting(true);
     setErrorMessage('');
 
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 20000);
+
     try {
       const res = await fetch('/api/donations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           donorName,
           email,
@@ -190,12 +194,16 @@ export default function DonationModal({ isOpen, onClose, defaultCauseId, default
           frequency,
           paymentMethod: paymentMethod === 'UPI_QR' ? 'UPI_QR' : 'BANK_TRANSFER',
           transactionId:
-            transactionId ||
+            transactionId.trim() ||
             `${paymentMethod === 'UPI_QR' ? 'UPI' : 'NEFT'}-${Date.now().toString().slice(-8)}`,
         }),
       });
 
-      const data = await res.json();
+      const contentType = res.headers.get('content-type') || '';
+      const data = contentType.includes('application/json')
+        ? await res.json()
+        : { error: `Server returned unexpected response (${res.status})` };
+
       if (!res.ok) {
         throw new Error(data.error || 'Failed to submit donation record');
       }
@@ -208,8 +216,13 @@ export default function DonationModal({ isOpen, onClose, defaultCauseId, default
         origin: { y: 0.6 },
       });
     } catch (err: any) {
-      setErrorMessage(err.message || 'Something went wrong. Please try again.');
+      setErrorMessage(
+        err?.name === 'AbortError'
+          ? 'Request timed out while saving donation. Please check your connection and try again.'
+          : err.message || 'Something went wrong. Please try again.'
+      );
     } finally {
+      window.clearTimeout(timer);
       setIsSubmitting(false);
     }
   };
@@ -496,7 +509,10 @@ export default function DonationModal({ isOpen, onClose, defaultCauseId, default
               <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl text-[11px] sm:text-xs font-bold">
                 <button
                   type="button"
-                  onClick={() => setPaymentMethod('RAZORPAY')}
+                  onClick={() => {
+                    setPaymentMethod('RAZORPAY');
+                    setErrorMessage('');
+                  }}
                   className={`py-2 px-1 rounded-lg flex items-center justify-center gap-1 ${
                     paymentMethod === 'RAZORPAY'
                       ? 'bg-white text-orange-600 shadow-sm'
@@ -507,7 +523,10 @@ export default function DonationModal({ isOpen, onClose, defaultCauseId, default
                 </button>
                 <button
                   type="button"
-                  onClick={() => setPaymentMethod('UPI_QR')}
+                  onClick={() => {
+                    setPaymentMethod('UPI_QR');
+                    setErrorMessage('');
+                  }}
                   className={`py-2 px-1 rounded-lg flex items-center justify-center gap-1 ${
                     paymentMethod === 'UPI_QR'
                       ? 'bg-white text-orange-600 shadow-sm'
@@ -518,7 +537,10 @@ export default function DonationModal({ isOpen, onClose, defaultCauseId, default
                 </button>
                 <button
                   type="button"
-                  onClick={() => setPaymentMethod('BANK_TRANSFER')}
+                  onClick={() => {
+                    setPaymentMethod('BANK_TRANSFER');
+                    setErrorMessage('');
+                  }}
                   className={`py-2 px-1 rounded-lg flex items-center justify-center gap-1 ${
                     paymentMethod === 'BANK_TRANSFER'
                       ? 'bg-white text-orange-600 shadow-sm'

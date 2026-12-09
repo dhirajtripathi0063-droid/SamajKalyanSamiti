@@ -1,11 +1,20 @@
 import Razorpay from 'razorpay';
 
+function cleanEnvValue(val?: string): string {
+  if (!val) return '';
+  return val.trim().replace(/^['"]|['"]$/g, '').trim();
+}
+
 /**
  * Returns configured Razorpay server credentials without leaking secrets.
  */
 export function getRazorpayCredentials() {
-  const keyId = (process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '').trim();
-  const keySecret = (process.env.RAZORPAY_KEY_SECRET || '').trim();
+  const keyId = cleanEnvValue(
+    process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID
+  );
+  const keySecret = cleanEnvValue(
+    process.env.RAZORPAY_KEY_SECRET || process.env.RAZORPAY_SECRET
+  );
 
   const isPlaceholder =
     !keyId ||
@@ -13,10 +22,15 @@ export function getRazorpayCredentials() {
     keyId.includes('your_key_id') ||
     keySecret.includes('your_razorpay_secret');
 
+  const isModeMismatch =
+    (keyId.startsWith('rzp_live_') && keySecret.startsWith('rzp_test_')) ||
+    (keyId.startsWith('rzp_test_') && keySecret.startsWith('rzp_live_'));
+
   return {
     keyId,
     keySecret,
-    isConfigured: !isPlaceholder,
+    isConfigured: !isPlaceholder && !isModeMismatch,
+    isModeMismatch,
   };
 }
 
@@ -24,11 +38,15 @@ export function getRazorpayCredentials() {
  * Instantiates the Razorpay SDK client for server-side API calls.
  */
 export function createRazorpayClient(): Razorpay {
-  const { keyId, keySecret, isConfigured } = getRazorpayCredentials();
+  const { keyId, keySecret, isConfigured, isModeMismatch } = getRazorpayCredentials();
+
+  if (isModeMismatch) {
+    throw new Error('Razorpay Key ID and Key Secret mode mismatch.');
+  }
 
   if (!isConfigured) {
     throw new Error(
-      'Razorpay API credentials are not configured yet. Please set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in .env.local.'
+      'Razorpay API credentials are not configured yet. Please set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in your environment variables.'
     );
   }
 

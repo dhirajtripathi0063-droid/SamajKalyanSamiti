@@ -22,6 +22,34 @@ export default function AdminQrSettingsPage() {
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [copied, setCopied] = useState(false);
+  const [rzpCheck, setRzpCheck] = useState<{
+    checking: boolean;
+    mode?: string;
+    keyIdPrefix?: string | null;
+    authenticated?: boolean | null;
+    verifyError?: string | null;
+  }>({ checking: false });
+
+  const checkRazorpayAuth = async () => {
+    setRzpCheck((prev) => ({ ...prev, checking: true }));
+    try {
+      const res = await fetch('/api/razorpay/status?verify=true');
+      const data = await res.json();
+      setRzpCheck({
+        checking: false,
+        mode: data.mode,
+        keyIdPrefix: data.keyIdPrefix,
+        authenticated: data.authenticated,
+        verifyError: data.verifyError,
+      });
+    } catch (e: any) {
+      setRzpCheck({
+        checking: false,
+        authenticated: false,
+        verifyError: e?.message || 'Failed to reach verification endpoint',
+      });
+    }
+  };
 
   useEffect(() => {
     async function fetchSettings() {
@@ -38,6 +66,7 @@ export default function AdminQrSettingsPage() {
       }
     }
     fetchSettings();
+    checkRazorpayAuth();
   }, []);
 
   const handleSave = async (e: React.FormEvent) => {
@@ -144,9 +173,36 @@ export default function AdminQrSettingsPage() {
                 </p>
               </div>
               <div className="text-[11px] bg-white/10 rounded-xl p-2.5 text-left font-mono text-slate-200 space-y-1">
-                <p>Env Keys: RAZORPAY_KEY_ID</p>
-                <p>Secret: RAZORPAY_KEY_SECRET</p>
+                <p>Mode: {rzpCheck.mode || 'checking...'}</p>
+                <p>Key ID: {rzpCheck.keyIdPrefix || 'Not configured'}</p>
+                <p
+                  className={
+                    rzpCheck.authenticated === true
+                      ? 'text-emerald-300 font-bold'
+                      : rzpCheck.authenticated === false
+                      ? 'text-red-300 font-bold'
+                      : 'text-amber-200'
+                  }
+                >
+                  Auth:{' '}
+                  {rzpCheck.checking
+                    ? 'Testing...'
+                    : rzpCheck.authenticated === true
+                    ? 'Verified & Active'
+                    : rzpCheck.authenticated === false
+                    ? `Failed (${rzpCheck.verifyError || '401'})`
+                    : 'Not verified'}
+                </p>
               </div>
+              <button
+                type="button"
+                onClick={checkRazorpayAuth}
+                disabled={rzpCheck.checking}
+                className="w-full py-2 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${rzpCheck.checking ? 'animate-spin' : ''}`} />
+                <span>{rzpCheck.checking ? 'Testing Razorpay API...' : 'Verify Razorpay API Connection'}</span>
+              </button>
             </div>
 
             <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-left space-y-1">
